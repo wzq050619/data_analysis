@@ -263,11 +263,12 @@ export class LabCamera {
 
 export async function saveCameraPhoto(context: common.UIAbilityContext, name: string, data: ArrayBuffer): Promise<string> {
   const directory = `${context.filesDir}/camera_events`;
-  if (!fileIo.accessSync(directory)) {
-    fileIo.mkdirSync(directory);
+  if (!(await fileIo.access(directory))) {
+    await fileIo.mkdir(directory);
   }
   const photoPath = `${directory}/${name}.jpg`;
-  const file = fileIo.openSync(photoPath, fileIo.OpenMode.CREATE | fileIo.OpenMode.READ_WRITE | fileIo.OpenMode.TRUNC);
+  const file: fileIo.File = await fileIo.open(photoPath,
+    fileIo.OpenMode.CREATE | fileIo.OpenMode.READ_WRITE | fileIo.OpenMode.TRUNC);
   try {
     let offset = 0;
     while (offset < data.byteLength) {
@@ -278,7 +279,7 @@ export async function saveCameraPhoto(context: common.UIAbilityContext, name: st
       offset += written;
     }
   } finally {
-    fileIo.closeSync(file);
+    await fileIo.close(file);
   }
   return photoPath;
 }
